@@ -1,0 +1,166 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        -80
+      ],
+      "id": "3dd067b4-6123-4e22-9928-75f39825a708",
+      "name": "Telegram Trigger",
+      "webhookId": "8678c3ef-4eb9-48a7-8821-1c4a417b6606",
+      "credentials": {
+        "telegramApi": {
+          "id": "O89OogJ3Q50fSdJL",
+          "name": "Swap Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        16,
+        -80
+      ],
+      "id": "be471786-cff7-46c3-a19a-18d950af129c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        144
+      ],
+      "id": "87a83aed-39dc-4d4d-85b7-bd4e57c281ec",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "h3z2jHZjKsEkkXP7",
+          "name": "Swap OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "swap08032026"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        16,
+        144
+      ],
+      "id": "9e6bead7-7bec-4c7d-bcdc-58e842358fb2",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        -80
+      ],
+      "id": "3f4b708e-f139-4d40-9843-ac114ef2d1bd",
+      "name": "Send a text message",
+      "webhookId": "67f6c4ea-2dc9-4af1-b15b-f58b343778cc",
+      "credentials": {
+        "telegramApi": {
+          "id": "O89OogJ3Q50fSdJL",
+          "name": "Swap Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b8e49f74-a86d-494e-b15c-11ceb0ce2dcc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "44f8b551515029128cd46bc6a073b8df60928c7ca19f0012faac3046f3bc4bd1"
+  },
+  "id": "S2S7kQsBKeuQI0zR",
+  "tags": []
+}

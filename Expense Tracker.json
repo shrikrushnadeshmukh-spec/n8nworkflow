@@ -1,0 +1,297 @@
+{
+  "name": "MyTele",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1040,
+        -960
+      ],
+      "id": "b61ea179-30b8-430d-8d21-dde55eb7361e",
+      "name": "Telegram Trigger",
+      "webhookId": "0fe6d0c0-4252-459f-830a-4f0de30c1e4d",
+      "credentials": {
+        "telegramApi": {
+          "id": "XYmltGVdNbxxaRz0",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a personal Al assistant. Follow the rules below:\n- The default currency of expenses is INR. You need to ask the user about the currency.\n- Use \"Add Expense to Sheet\" tool to add expenses shared by the user. You can track the Expense Category as these values (Food, Travel, Medical, Fuel, Rent, Grocery, Others) based on the user's message.\n- After adding the expense, please inform the user that expense is added in the sheet through telegram chat.\n- Use \"Read Expenses from Sheet\" tool to read the expense made by the user and give a daily summary in chat. Only show the daily summary when user explicitly asks for this.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -832,
+        -944
+      ],
+      "id": "977d8637-630e-4d3d-befb-df642207f8fd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -976,
+        -736
+      ],
+      "id": "6101219f-d1c4-40ed-8bde-694cea2ebf89",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ULjabZVBCLCYxsNC",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "shlok2023_bot"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -832,
+        -736
+      ],
+      "id": "4e5ee60b-7396-41f5-ab1b-e10cb2d4ee0d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -944
+      ],
+      "id": "20a96a89-8dca-4a4a-aae8-90cfec0be812",
+      "name": "Send a text message",
+      "webhookId": "779b1365-9f74-49a1-ad5d-8576137090fa",
+      "credentials": {
+        "telegramApi": {
+          "id": "XYmltGVdNbxxaRz0",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8",
+          "mode": "list",
+          "cachedResultName": "Expense Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Expense Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expense_Category', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}",
+            "Date": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Expense Category",
+              "displayName": "Expense Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -544,
+        -704
+      ],
+      "id": "4b6a7a19-2676-466b-88fc-150b9ddc58fd",
+      "name": "Add Expense in Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8",
+          "mode": "list",
+          "cachedResultName": "Expense Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -416,
+        -736
+      ],
+      "id": "49b1f389-6d31-4750-a8bb-06952eae7981",
+      "name": "Read Expenses",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Expense in Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Expenses": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "96061a9b-7905-448c-8930-41834bf81904",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09fc9b7359a5807cb27d82e200f8eaf31b89b71610318be0ed8605aa742d2478"
+  },
+  "id": "R4RfckBSdgWzlLgf",
+  "tags": []
+}

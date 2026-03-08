@@ -1,0 +1,578 @@
+{
+  "name": "MyTele",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1056,
+        -1264
+      ],
+      "id": "b61ea179-30b8-430d-8d21-dde55eb7361e",
+      "name": "Telegram Trigger",
+      "webhookId": "0fe6d0c0-4252-459f-830a-4f0de30c1e4d",
+      "credentials": {
+        "telegramApi": {
+          "id": "XYmltGVdNbxxaRz0",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a personal AI assistant. Follow the rules below:\n\n- The default currency of expenses is INR. You need not ask the user about the currency. \n\n- Use \"Add Expense to Sheet\" tool to add expenses shared by the user. You can track the Expense Category as these values (Food, Travel, Medical, Fuel, Rent, Grocery, Others) based on the user's message. You need not confirm from the user before adding in the sheet.\n\n- After adding the expense, please inform the user that expense is added in the sheet through telegram chat.\n\n- Use \"Read Expenses from Sheet\" tool to read the expense made by the user and give a daily summary in chat. Only show the daily summary when user explicitly asks for this. \n\n- Use \"Add Tasks in Sheet\" tool to add the tasks in the ToDo List Tracker sheet. You need to extract the Task and Priority (High, Medium, Low) from user's message, and set the Status as Pending when you add it.\n\n- Use \"Update Task Status\" tool to update the task status to Completed based on user's message. User will tell you which task is completed.\n\n- Use \"Read Tasks in Sheet\" to send a daily pending tasks reminder to the user outlining the list of tasks that needs to be done. Group it based on Priority.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -848,
+        -1264
+      ],
+      "id": "977d8637-630e-4d3d-befb-df642207f8fd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1216,
+        -1040
+      ],
+      "id": "6101219f-d1c4-40ed-8bde-694cea2ebf89",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ULjabZVBCLCYxsNC",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "shlok2023_bot",
+        "contextWindowLength": 0
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1088,
+        -1040
+      ],
+      "id": "4e5ee60b-7396-41f5-ab1b-e10cb2d4ee0d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -1264
+      ],
+      "id": "20a96a89-8dca-4a4a-aae8-90cfec0be812",
+      "name": "Send a text message",
+      "webhookId": "779b1365-9f74-49a1-ad5d-8576137090fa",
+      "credentials": {
+        "telegramApi": {
+          "id": "XYmltGVdNbxxaRz0",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8",
+          "mode": "list",
+          "cachedResultName": "Expense Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Expense Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expense_Category', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}",
+            "Date": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Expense Category",
+              "displayName": "Expense Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -960,
+        -1040
+      ],
+      "id": "4b6a7a19-2676-466b-88fc-150b9ddc58fd",
+      "name": "Add Expense in Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8",
+          "mode": "list",
+          "cachedResultName": "Expense Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17XMLjiXZg-4OnrMdpnsMIoHi_z8LccMTQW4LBYki7o8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -832,
+        -1040
+      ],
+      "id": "49b1f389-6d31-4750-a8bb-06952eae7981",
+      "name": "Read Expenses",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM",
+          "mode": "list",
+          "cachedResultName": "To Do List Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -704,
+        -1040
+      ],
+      "id": "1073e7f6-1eb0-4c69-9e8d-3cc73ff9418a",
+      "name": "Read To Do List from Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM",
+          "mode": "list",
+          "cachedResultName": "To Do List Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Task": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Date": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Task",
+              "displayName": "Task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority ",
+              "displayName": "Priority ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -576,
+        -1040
+      ],
+      "id": "070c1358-df4c-4ec6-8e24-48c9e70c30bf",
+      "name": "Add Task in the Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM",
+          "mode": "list",
+          "cachedResultName": "To Do List Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15AOuQmF1w8yx0bR_TUTNHDHO-Gvw74Rd5aEzWx8BgNM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Task": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task__using_to_match_', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Priority ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Priority_', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Task"
+          ],
+          "schema": [
+            {
+              "id": "Task",
+              "displayName": "Task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority ",
+              "displayName": "Priority ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -448,
+        -1040
+      ],
+      "id": "10a4f7b7-9aa1-454b-aa5a-8483d001e89e",
+      "name": "Update Task in status in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AcflFhj7QiFeanb1",
+          "name": "Google Expense Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI('recipient_email', 'Email address of the recipient', 'string') }}",
+        "subject": "={{ $fromAI('email_subject', 'Subject line for the email', 'string') }}",
+        "message": "={{ $fromAI('email_body', 'Body content of the email', 'string') }}",
+        "options": {}
+      },
+      "id": "0c3eb13c-1cf1-4e0a-a6f7-b0281f30e55d",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        -1040
+      ],
+      "webhookId": "a1712c16-32f9-4e99-9033-fda4396dbc2f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vr9yze2ixONN9k4C",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Expense in Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Expenses": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read To Do List from Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Task in the Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Task in status in sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "10253cb1-51f0-4067-b4a8-31e3f4683fac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09fc9b7359a5807cb27d82e200f8eaf31b89b71610318be0ed8605aa742d2478"
+  },
+  "id": "R4RfckBSdgWzlLgf",
+  "tags": []
+}
